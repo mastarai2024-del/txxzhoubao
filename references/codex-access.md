@@ -31,13 +31,22 @@
 
 ## 项目需求和缺陷
 
-1. 先 `meegle auth status --format json`，再 `user me`、`project search`；身份需与协作用户对应，两个系统 ID 不能互换。
+1. 先 `CI=1 NO_UPDATE_NOTIFIER=1 meegle auth status --format json < /dev/null`，再 `user me`、`project search`；身份需与协作用户对应，两个系统 ID 不能互换。非交互终端调用 `meegle` 时始终附加 `CI=1 NO_UPDATE_NOTIFIER=1` 并重定向 `< /dev/null`，防止交互式升级提示（如 Update now / Remind me later）挂死命令。
 2. 用 `workitem meta-types` 确认真实类型 key，再 `workitem meta-fields` 取得字段。多个同名空间或对象无法唯一确定时先消歧。
 3. 当前 CLI 的 `workitem query --help` / `inspect` 为参数和 MQL 依据。优先 key，并用完整 SELECT/FROM；反引号包住字段和表名，字符串用单引号。通过参数数组或正确 shell 引号传 SQL，避免反引号被 shell 执行。
 4. 可用本人全部参与人筛选：`array_contains(all_participate_persons(), current_login_user())`。按当前 schema 取得实际字段后选择 ID、名称、时间和状态，再读取候选详情。不能只靠待办：`mywork todo --action this_week` 返回 0 不证明没有本期工作。
 5. 使用本期创建、变更时间或操作记录过滤；相关条目不等于本人做完。只看到“更新时间”不能推断本周由什么状态迁移到什么状态。必要时 `list-op-records` 核对。
-6. 以详情结构化状态、优先级、角色和节点为准。标题中的旧 P1 标签可能与当前字段 P2 不同；保留冲突证据，不据标题宣布等级或完成。
+6. 以详情结构化状态、优先级、角色和节点为准，并结合近期项目群消息交叉核验。标题中的旧 P1 标签可能与当前字段 P2 不同；某个流程节点（如联调、提测）被点过也不代表所有端都已就绪；保留冲突证据并在成稿外提示，不据单边信息宣布等级或完成。
 7. 查询分页以当前 `session_id`、`group_id` 和分页参数为准。LIMIT 只截断结果，不是完整分页；未获取全部候选时注明范围。
+
+## 飞书周报单元格局部写入
+
+仅在用户明确授权写入时执行：
+
+1. 每次写入或改写前，重新 `docs +fetch --doc <token> --detail with-ids --as user` 读取最新 `revision_id` 与目标单元格内子块 ID，与上一版对比，完整保留用户期间的手工增删，绝不覆盖其他同事行或非授权列。
+2. 优先对目标单元格内的单个 `<li>` 块或连续同级块范围（`--start-block-id` / `--end-block-id`）执行 `docs +update --command block_replace`，避免重建整张周报大表。
+3. 传入多行 DocxXML 时，优先通过标准输入管道 `--content -` 传入（或将临时文件放在当前工作目录 / `/tmp`），避免 `--content @/外部路径` 触发 CLI 路径白名单拦截。
+4. 单元格内引用其他飞书云文档时，使用原生提及 `<cite type="doc" doc-id="TOKEN" file-type="wiki"/>`（或 `docx`），提交后由飞书自动回填文档图标与实时原标题；写入后回读 XML 并通过浏览器核对网页端真实渲染。
 
 ## 输出检查
 
