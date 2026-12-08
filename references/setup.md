@@ -2,7 +2,7 @@
 
 ## 先复用现有环境
 
-在当前电脑检查 `lark-cli --help`、`lark-cli whoami`、`lark-cli auth status --json --verify`，以及 `meegle version`、`meegle auth status --format json`。通过 PATH 查找命令，或给检查脚本传 `--lark-cli` / `--meegle` 指定本机入口。不要引用另一台电脑的用户目录。
+在当前电脑检查 `lark-cli --help`、`lark-cli whoami`、`lark-cli auth status --json --verify`，以及 `CI=1 NO_UPDATE_NOTIFIER=1 meegle version < /dev/null`、`CI=1 NO_UPDATE_NOTIFIER=1 meegle auth status --format json < /dev/null`。通过 PATH 查找命令，或给检查脚本传 `--lark-cli` / `--meegle` 指定本机入口。不要引用另一台电脑的用户目录。
 
 有现成 CLI、应用或登录时继续使用。`needs_refresh` 且服务器校验通过，可能会在下次用户请求自动刷新；不能只凭此标签要求重新登录。配置存在也不证明已经登录或能读业务资源。
 
@@ -46,7 +46,7 @@ npm 包本身安装 CLI；完整 `install` 向导还可能安装官方技能、�
 lark-cli auth login --scope '所需且缺失的读取scope，使用空格分隔' --no-wait --json
 ```
 
-将返回的原始验证链接和有效期交用户，支持时生成二维码；结束本轮，待用户完成后由 Codex 执行 `lark-cli auth login --device-code <本次设备码>`。设备码仅在当前授权会话保留，不写仓库、日志或长期配置。过期后先看当前权限是否已生效；仍缺时用相同必要范围生成新链接，不重复使用旧码。用户授权后重新读回身份与 scope，并做真实读取。
+将返回的原始验证链接和有效期交用户，支持时生成二维码；结束本轮，待用户完成后再由助手执行 `lark-cli auth login --device-code <本次设备码>`。设备码仅在当前授权会话保留，不写仓库、日志或长期配置。过期后先看当前权限是否已生效；仍缺时用相同必要范围生成新链接，不重复使用旧码。用户授权后重新读回身份与 scope，并做真实读取。
 
 ## 飞书项目：独立认证
 

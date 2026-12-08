@@ -1,6 +1,10 @@
-# Codex 读取路线
+# 飞书协作与项目读取及写入路线
 
-优先使用官方 CLI 自带说明：`lark-cli skills read lark-shared`，再按需要加载 `lark-doc`、`lark-wiki`、`lark-im`、`lark-calendar` 或 `lark-meeting`。不用额外安装其他个人技能，也不依赖豆包企业搜索。先读当前命令 `--help`，短示例中的值均由本次实际来源取得。
+优先使用官方 CLI 自带说明：`lark-cli skills read lark-shared`，再按需要加载 `lark-doc`、`lark-wiki`、`lark-im`、`lark-calendar` 或 `lark-meeting`。本路线兼容 Antigravity、Codex、Claude 等跨宿主客户端，不用额外安装其他个人技能，也不依赖第三方企业搜索。先读当前命令 `--help`，短示例中的值均由本次实际来源取得。
+
+## 本人身份自检（零提问）
+
+- 第一步执行 `lark-cli whoami`（或 `lark-cli auth status --json`）并结合本机 `profile.md`（`TXXZHOUBAO_PROFILE` / `~/.config/txxzhoubao/profile.md` 或当前宿主配置目录）自动获取本人显示名与 `open_id`，仅在两者均缺失且无法定位本人行时才向用户询问。
 
 ## 文档与知识库
 
@@ -11,7 +15,7 @@
 
 ## 群聊
 
-`im +messages-search` 使用 `--start`、`--end` 和当前用户 `--sender`；另查 `--is-at-me`，再沿实际 chat/thread 读取讨论。`query` 只放真实关键词，不能把“本周我做了什么”当成字面查询。
+`im +messages-search` 使用 `--start`、`--end` 和当前用户 `--sender`；另查 `--is-at-me`，再沿实际 chat/thread 读取讨论。`query` 只放真实关键词，不能把“本周我做了什么”当成字面查询。**每个重点模块成文前，必须补查对应需求同步群／核心项目群近 7 天消息**，与飞书项目节点和妙记交叉核验。
 
 汇总前完成分页。使用 `--page-all` / 当前版本支持的页数上限；仍有下一页则续读或说明未覆盖，不能只看首屏就称完整。核对决策、责任、期限与后续消息，去掉重复讨论。缺权限不切 bot 冒充本人视角。
 
@@ -41,12 +45,13 @@
 
 ## 飞书周报单元格局部写入
 
-仅在用户明确授权写入时执行：
+仅在用户本轮明确包含写入授权动词（「写入 / 填进去 / 更新飞书 / 直接更新 / 覆盖单元格」）时执行；凡仅说「写一下 / 写完 / 整理」一律强制先出草稿确认：
 
 1. 每次写入或改写前，重新 `docs +fetch --doc <token> --detail with-ids --as user` 读取最新 `revision_id` 与目标单元格内子块 ID，与上一版对比，完整保留用户期间的手工增删，绝不覆盖其他同事行或非授权列。
-2. 优先对目标单元格内的单个 `<li>` 块或连续同级块范围（`--start-block-id` / `--end-block-id`）执行 `docs +update --command block_replace`，避免重建整张周报大表。
-3. 传入多行 DocxXML 时，优先通过标准输入管道 `--content -` 传入（或将临时文件放在当前工作目录 / `/tmp`），避免 `--content @/外部路径` 触发 CLI 路径白名单拦截。
-4. 单元格内引用其他飞书云文档时，使用原生提及 `<cite type="doc" doc-id="TOKEN" file-type="wiki"/>`（或 `docx`），提交后由飞书自动回填文档图标与实时原标题；写入后回读 XML 并通过浏览器核对网页端真实渲染。
+2. 先提取上期本人单元格的 **XML 结构指纹**（是否含 `<hr/>` 模块分割线、`<ol>`/`<ul>` 列表层级、全角空格及上期可见字数），并运行 `python3 scripts/zhoubao_lint.py --xml <待写XML> --prev-xml <上期XML>` 做写前机器门禁检查（拦截普通飞书文档 `<a href>`、短锚词、连环多日期串、违规风险栏、丢失 `<hr/>` 与字数越界）。
+3. 优先对目标单元格内的单个 `<li>` 块或连续同级块范围（`--start-block-id` / `--end-block-id`）执行 `docs +update --command block_replace`，避免重建整张周报大表。
+4. 传入多行 DocxXML 时，优先通过标准输入管道 `--content -` 传入（或将临时文件放在当前工作目录 / `/tmp`），避免 `--content @/外部路径` 触发 CLI 路径白名单拦截。
+5. 单元格内引用其他飞书云文档时，使用原生提及 `<cite type="doc" doc-id="TOKEN" file-type="wiki"/>`（或 `docx`），提交后由飞书自动回填文档图标与实时原标题；写入后回读 XML 并通过浏览器核对网页端真实渲染。
 
 ## 输出检查
 

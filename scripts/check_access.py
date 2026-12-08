@@ -2,6 +2,7 @@
 """Read-only, redacted CLI preflight. Never authorizes or reads business content."""
 import argparse
 import json
+import os
 import shutil
 import subprocess
 
@@ -22,8 +23,16 @@ def probe(executable, arguments):
     if not command:
         return {"probe_error": "tool_missing"}
     try:
+        env = os.environ.copy()
+        env.setdefault("CI", "1")
+        env.setdefault("NO_UPDATE_NOTIFIER", "1")
         result = subprocess.run(
-            [command] + arguments, capture_output=True, text=True, timeout=30
+            [command] + arguments,
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+            env=env,
+            timeout=30,
         )
     except subprocess.TimeoutExpired:
         return {"probe_error": "timeout"}
