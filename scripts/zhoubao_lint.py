@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Read-only preflight linter for txxzhoubao (Feishu XML & Markdown drafts)."""
 
+from __future__ import annotations
+
 import argparse
 import json
 import re
